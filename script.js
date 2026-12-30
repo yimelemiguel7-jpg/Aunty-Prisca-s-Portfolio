@@ -21,3 +21,46 @@ if (nav) {
     `<a class="nav-link nav-${style}" href="${href}" aria-label="${label}" title="${label}">${icon}</a>`
   ).join("");
 }
+
+const copyPopup = document.querySelector(".copy-popup");
+let copyPopupTimer;
+
+async function copyToClipboard(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+
+  const textArea = document.createElement("textarea");
+  textArea.value = text;
+  textArea.style.position = "fixed";
+  textArea.style.opacity = "0";
+  document.body.appendChild(textArea);
+  textArea.select();
+  document.execCommand("copy");
+  textArea.remove();
+}
+
+document.querySelectorAll(".copy-contact").forEach((button) => {
+  button.addEventListener("click", async () => {
+    const text = button.dataset.copy;
+    if (!text) return;
+
+    try {
+      await copyToClipboard(text);
+      if (copyPopup) {
+        copyPopup.textContent = "Copied to clipboard";
+        copyPopup.classList.add("is-visible");
+        clearTimeout(copyPopupTimer);
+        copyPopupTimer = setTimeout(() => copyPopup.classList.remove("is-visible"), 2200);
+      }
+    } catch {
+      if (copyPopup) {
+        copyPopup.textContent = "Unable to copy";
+        copyPopup.classList.add("is-visible");
+        clearTimeout(copyPopupTimer);
+        copyPopupTimer = setTimeout(() => copyPopup.classList.remove("is-visible"), 2200);
+      }
+    }
+  });
+});
